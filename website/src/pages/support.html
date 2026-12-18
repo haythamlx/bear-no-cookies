@@ -1,0 +1,40 @@
+<!--page {
+  "path": "/support",
+  "title": "Support and FAQ | Bear No Cookies",
+  "description": "Report a site, pause the Bear on one site or change how declines look. Quick fixes for Bear No Cookies.",
+  "nav": "support",
+  "schema": ["FAQPage"]
+} -->
+{{> header}}
+<main id="main">
+  <section class="page-hero" aria-labelledby="support-title">
+    <div class="wrap">
+      <p class="eyebrow">Support</p>
+      <h1 id="support-title">How can we help?</h1>
+      <p>Quick answers to common questions. If yours isn’t here, write to us.</p>
+    </div>
+  </section>
+  <section class="wrap support-list" aria-labelledby="questions-title">
+    <h2 id="questions-title" class="visually-hidden">Common questions</h2>
+    <div class="acc">
+      <details id="report" open><summary><h3>How do I report a site?</h3><span class="acc__pm" aria-hidden="true"></span></summary><p>Click the Bear in your toolbar, tap “Report site”, pick what went wrong and tap “Send report”. That’s all we need.</p></details>
+      <details><summary><h3>A page looks broken. What do I do?</h3><span class="acc__pm" aria-hidden="true"></span></summary><p>Click the Bear and flip the switch to “Off for this site”. To turn it back on, flip the switch again, or click “Decline here again” next to the site in Settings.</p></details>
+      <details><summary><h3>The Bear isn’t doing anything on a site. Why?</h3><span class="acc__pm" aria-hidden="true"></span></summary><p>Check the popup first. If it says “Paused on this site”, flip the switch back on. If it says “Nothing to decline” but you can see a banner, please report the site.</p></details>
+      <details><summary><h3>Does it work in Incognito windows?</h3><span class="acc__pm" aria-hidden="true"></span></summary><p>Yes, once you allow it. Open chrome://extensions, click “Details” under Bear No Cookies and turn on “Allow in Incognito”.</p></details>
+      <details><summary><h3>How do I uninstall it?</h3><span class="acc__pm" aria-hidden="true"></span></summary><p>Right-click the Bear in your toolbar and choose “Remove from Chrome”.</p></details>
+    </div>
+  </section>
+  <section class="wrap stuck on-dark" aria-labelledby="stuck-title">
+    <div class="stuck__card">
+      <div class="stuck__copy">
+        <h2 id="stuck-title" class="h-section h-44">Still stuck?</h2>
+        <p>Write to us and include the site address if it’s about a banner. We read every message.</p>
+      </div>
+      <div class="stuck__btns">
+        <a class="btn btn--lg btn--sage" href="{{mailto}}">Email support</a>
+        <a class="btn btn--lg btn--outline-light" href="{{githubNewIssueUrl}}">Open an issue on GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+{{> footer}}

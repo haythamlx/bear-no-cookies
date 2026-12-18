@@ -1,0 +1,13 @@
+{
+  "_readme": "Site settings. Change a value here, then run `npm run build`.",
+  "siteUrl": "https://bearnocookies.com",
+  "storeUrl": "https://chromewebstore.google.com/",
+  "githubUrl": "https://github.com/haythamlx/bearnocookies",
+  "githubNewIssueUrl": "https://github.com/haythamlx/bearnocookies/issues/new/choose",
+  "linkedinUrl": "https://www.linkedin.com/in/haythamlx/",
+  "contactEmail": "bear@noahark.dev",
+  "rating": null,
+  "byeEndpoint": "/api/bye",
+  "privacyUpdated": "",
+  "analyticsHtml": ""
+}

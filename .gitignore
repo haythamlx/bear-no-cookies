@@ -1,0 +1,25 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-pack/
+test/out/
+test/shots/
+*.zip
+*.tgz
+
+# Secrets: never commit
+keys/
+.env
+.env.*
+.dev.vars
+*.pem
+
+# Cloudflare local state
+.wrangler/
+
+# Design source files (kept locally)
+*Handoff/
+*-handoff/
+
+# OS
+.DS_Store

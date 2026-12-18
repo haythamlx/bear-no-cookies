@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Root swap fixture</title>
+<style>body{font-family:sans-serif;margin:0} main{height:3000px;padding:20px}
+#cc{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #333;padding:20px;z-index:10}</style></head>
+<body><main><h1>App</h1><p>Loading…</p></main>
+<script>
+// Some apps take <html> out of the document for a moment while they re-render (seen on engine.tastelabs.com):
+// autoconsent's waitForMutation('html') then throws "html did not match any elements" and detection stops.
+// The banner only appears once the page is back, so it is declined only if detection keeps going.
+window.__choice=null;
+setTimeout(()=>{
+  const root=document.documentElement;
+  document.removeChild(root);
+  setTimeout(()=>{
+    document.appendChild(root);
+    const d=document.createElement('div');d.id='cc';
+    d.innerHTML='<p>We use cookies to improve your experience and for personalised advertising. You can accept all cookies or reject non-essential cookies. See our cookie policy.</p><button id="acc">Accept all</button> <button id="rej">Reject all</button>';
+    document.body.appendChild(d);
+    d.querySelector('#acc').onclick=()=>{window.__choice='accept';d.remove()};
+    d.querySelector('#rej').onclick=()=>{window.__choice='reject';d.remove()};
+  },2500);
+},100);
+</script></body></html>

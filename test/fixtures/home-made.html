@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Home-made banner fixture</title>
+<style>body{font-family:sans-serif;margin:0} main{height:3000px;padding:20px}
+.hm{position:fixed;bottom:20px;left:20px;z-index:6000;max-width:400px;background:#fff;border:1px solid #ddd;border-radius:16px;padding:24px;
+opacity:0;transform:translateY(16px);transition:opacity .4s,transform .4s}
+.hm.on{opacity:1;transform:none}</style></head>
+<body><main><h1>Agency</h1><p>We build things.</p></main>
+<script>
+// Modelled on mattered.com (Dec 2026): a hand-written banner whose body never says "cookies".
+window.__choice=null;
+document.addEventListener('DOMContentLoaded',()=>{
+  const d=document.createElement('div');d.className='hm';d.setAttribute('role','dialog');d.setAttribute('aria-label','Cookie consent');
+  d.innerHTML='<div class="t">Cookies &amp; Privacy</div><p>We\u2019d like to use analytics and marketing tools (Google Analytics, HubSpot) to understand how visitors use our site. These run only if you allow them. See our <a href="#">Privacy Policy</a>.</p><div><button type="button" class="dec">Decline</button><button type="button" class="acc">Allow</button></div>';
+  document.body.appendChild(d);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));
+  const close=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),400)};
+  d.querySelector('.dec').onclick=()=>{window.__choice='decline';close()};
+  d.querySelector('.acc').onclick=()=>{window.__choice='allow';close()};
+});
+</script></body></html>

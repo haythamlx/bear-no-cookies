@@ -1,0 +1,42 @@
+<!--page {
+  "path": "/bye",
+  "title": "Bye for now | Bear No Cookies",
+  "robots": "noindex"
+} -->
+<header class="bye-header">
+  <a class="lockup" href="/" aria-label="Bear No Cookies home">{{svg bear-content bear}}<span>bear no cookies</span></a>
+</header>
+<main id="main" class="bye">
+  <div class="bye__bear" aria-hidden="true">{{svg bear-sad bear}}</div>
+  <h1>Sorry the Bear let you down.</h1>
+  <p class="bye__intro">If a banner got through or a site broke, tell us which one below. We fix reported sites in the next update, and the Bear will be here if you want to give him another go.</p>
+  <div class="bye-card" data-bye>
+    <form class="bye-form" method="post" action="{{byeEndpoint}}">
+      <fieldset>
+        <legend>Why did you uninstall? <span>(optional)</span></legend>
+        <div class="radio-chips">
+          <div class="radio-chip"><input type="radio" name="reason" id="r1" value="banners_still_showed"><label for="r1">Banners still showed</label></div>
+          <div class="radio-chip"><input type="radio" name="reason" id="r2" value="site_broke"><label for="r2">A site broke</label></div>
+          <div class="radio-chip"><input type="radio" name="reason" id="r3" value="dont_need"><label for="r3">I don’t need it anymore</label></div>
+          <div class="radio-chip"><input type="radio" name="reason" id="r4" value="something_else"><label for="r4">Something else</label></div>
+        </div>
+      </fieldset>
+      <label class="visually-hidden" for="bye-note">Anything else? (optional)</label>
+      <input type="text" id="bye-note" name="note" maxlength="280" placeholder="Anything else? (optional)" autocomplete="off">
+      <div class="hp" aria-hidden="true"><label for="bye-website">Leave this empty</label><input type="text" id="bye-website" name="website" tabindex="-1" autocomplete="off"></div>
+      <div class="bye-form__foot">
+        <span>We don’t know who you are, and your answer isn’t linked to you.</span>
+        <button class="btn" type="submit">Send</button>
+      </div>
+      <p class="bye-error" role="alert" hidden>That didn’t go through. Please try again in a moment.</p>
+    </form>
+    <p class="bye-thanks" id="thanks" tabindex="-1">Thanks for telling us. It helps us make the Bear better.</p>
+  </div>
+  <div class="bye__again">
+    <p>Changed your mind?</p>
+    {{storeButton md primary "Add it back to Chrome"}}
+  </div>
+</main>
+<footer class="slim-footer">
+  <a href="/">Home</a><a href="/privacy">Privacy</a><a href="/support">Support</a>
+</footer>

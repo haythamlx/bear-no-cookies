@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Settings fixture</title>
+<style>body{font-family:sans-serif;margin:0} main{height:3000px;padding:20px}
+#cc{position:fixed;left:20px;right:20px;bottom:20px;background:#fff;border:2px solid #333;padding:20px;z-index:10}
+</style></head>
+<body><main><h1>Field Notes</h1></main>
+<div id="cc" role="dialog" aria-label="Cookie consent">
+  <div id="first"><p>We and our partners use cookies to store and access information on your device for personalised ads and content, ad and content measurement and audience insights. You can consent or manage your choices.</p>
+  <button id="acc">Accept all</button> <button id="manage">Manage settings</button></div>
+  <div id="layer" hidden>
+    <p>Choose which cookies we use. Cookie preferences.</p>
+    <label><input type="checkbox" id="nec" checked disabled> Strictly necessary</label><br>
+    <label><input type="checkbox" id="ana" checked> Analytics cookies</label><br>
+    <label><input type="checkbox" id="ads" checked> Advertising cookies</label><br>
+    <span>Legitimate interest</span> <span role="switch" id="li" aria-checked="true" tabindex="0">[on]</span><br>
+    <button id="save">Save my choices</button> <button id="acc2">Accept all</button>
+  </div>
+</div>
+<script>
+window.__choice=null;
+const cc=document.getElementById('cc');
+document.getElementById('li').onclick=e=>{const el=e.currentTarget;el.setAttribute('aria-checked', el.getAttribute('aria-checked')==='true'?'false':'true')};
+document.getElementById('manage').onclick=()=>{document.getElementById('first').hidden=true;document.getElementById('layer').hidden=false};
+document.getElementById('acc').onclick=document.getElementById('acc2').onclick=()=>{window.__choice='accept';cc.remove()};
+document.getElementById('save').onclick=()=>{window.__choice={ana:document.getElementById('ana').checked,ads:document.getElementById('ads').checked,li:document.getElementById('li').getAttribute('aria-checked'),nec:document.getElementById('nec').checked};cc.remove()};
+</script></body></html>

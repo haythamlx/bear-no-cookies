@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Newsletter fixture</title>
+<style>body{font-family:sans-serif;margin:0} main{height:3000px;padding:20px}
+.nl{position:fixed;bottom:20px;right:20px;z-index:10;max-width:360px;background:#fff;border:1px solid #ddd;padding:20px}</style></head>
+<body><main><h1>Shop</h1><p>Products.</p></main>
+<div class="nl" id="nl" role="dialog" aria-label="Newsletter">
+  <div>Stay in the loop</div><p>Get our weekly deals and analytics tips in your inbox.</p>
+  <button type="button" id="no">Decline</button> <button type="button" id="yes">Accept</button>
+</div>
+<script>
+// A labelled dialog with reject / accept buttons that is not about cookies: the Bear must leave it alone.
+window.__choice=null;
+document.getElementById('no').onclick=()=>{window.__choice='decline';document.getElementById('nl').remove()};
+document.getElementById('yes').onclick=()=>{window.__choice='accept';document.getElementById('nl').remove()};
+</script></body></html>

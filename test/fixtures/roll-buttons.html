@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Roll-over buttons fixture</title>
+<style>body{font-family:sans-serif;margin:0} main{height:3000px;padding:20px}
+.cc{position:fixed;right:48px;bottom:48px;width:449px;z-index:30;background:#111;color:#fff;padding:24px;border-radius:4px}
+.roll{display:inline-flex;border-radius:999px;padding:0 16px;height:36px;align-items:center}
+.clip{position:relative;display:inline-flex;overflow:hidden}
+.clip>span{display:block;transition:translate .3s}
+.clip>span+span{position:absolute;inset:0;translate:0 100%}
+.roll:hover .clip>span:first-child{translate:0 -100%} .roll:hover .clip>span+span{translate:0 0}</style></head>
+<body><main><h1>Studio</h1><p>Work.</p></main>
+<section class="cc" id="cc" aria-label="Cookie consent">
+  <div><p>Our website uses <a href="#">cookies</a> to ensure you get the best experience.</p>
+  <div>
+    <button type="button" class="roll" id="yes"><span class="clip"><span>Allow analytics</span><span aria-hidden="true">Allow analytics</span></span></button>
+    <button type="button" class="roll" id="no"><span class="clip"><span>No thanks</span><span aria-hidden="true">No thanks</span></span></button>
+  </div></div>
+</section>
+<script>
+// Modelled on habitat.cc (Dec 2026): each button keeps a second, aria-hidden copy of its label for a hover
+// animation, so its innerText is "No thanks\nNo thanks" and autoconsent doesn't read it as a reject button.
+window.__choice=null;
+const cc=document.getElementById('cc');
+document.getElementById('yes').onclick=()=>{window.__choice='allow';cc.remove()};
+document.getElementById('no').onclick=()=>{window.__choice='no-thanks';cc.remove()};
+</script></body></html>

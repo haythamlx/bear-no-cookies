@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bear No Cookies · Settings</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<header class="strip">
+  <div class="strip-inner">
+    <div class="lockup"><span class="icon lockup-bear" id="lockup-bear" aria-hidden="true"></span><span class="wordmark" data-i18n="wordmark"></span></div>
+  </div>
+</header>
+<main class="column">
+  <h1 class="page-title" data-i18n="settings"></h1>
+
+  <section class="counter-card" aria-labelledby="counter-label">
+    <p class="counter-label" id="counter-label" data-i18n="bannersDeclinedLabel"></p>
+    <p class="counter" id="counter">0</p>
+    <p class="counter-sub" data-i18n="sinceInstalled"></p>
+    <span class="icon counter-bear" id="counter-bear" aria-hidden="true"></span>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 id="mode-heading" data-i18n="howHeading"></h2>
+      <p data-i18n="howIntro"></p>
+    </div>
+    <div class="modes" role="radiogroup" aria-labelledby="mode-heading">
+      <label class="mode" data-mode="minimize">
+        <span class="mode-head"><input type="radio" name="mode" value="minimize"><span class="radio" aria-hidden="true"></span><span class="mode-name" data-i18n="modeMinimize"></span></span>
+        <span class="illus" aria-hidden="true">
+          <span class="illus-bar"></span>
+          <span class="illus-lines"><i style="width:88%"></i><i style="width:70%"></i><i style="width:82%"></i><i style="width:58%"></i><i style="width:76%"></i><i style="width:64%"></i></span>
+          <span class="ghost"></span>
+          <svg class="guides" viewBox="0 0 250 160" width="250" height="160"><path d="M166 54 L238 132 M72 110 L146 150" fill="none" stroke="#4E6E58" stroke-width="1.2" stroke-dasharray="3 3"/></svg>
+          <span class="mini-toast"><span class="icon mini-tick" id="mini-tick"></span><span data-i18n="toastDeclined"></span></span>
+        </span>
+        <span class="mode-desc" data-i18n="modeMinimizeDesc"></span>
+      </label>
+      <label class="mode" data-mode="hide">
+        <span class="mode-head"><input type="radio" name="mode" value="hide"><span class="radio" aria-hidden="true"></span><span class="mode-name" data-i18n="modeHide"></span></span>
+        <span class="illus" aria-hidden="true">
+          <span class="illus-bar"></span>
+          <span class="illus-lines"><i style="width:88%"></i><i style="width:70%"></i><i style="width:82%"></i><i style="width:58%"></i><i style="width:76%"></i><i style="width:64%"></i></span>
+          <span class="faint"></span>
+          <span class="eye"><span class="icon" id="eye-off"></span></span>
+        </span>
+        <span class="mode-desc" data-i18n="modeHideDesc"></span>
+      </label>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 data-i18n="allowedHeading"></h2>
+      <p data-i18n="allowedIntro"></p>
+    </div>
+    <div class="sites">
+      <form class="add" id="add-form" novalidate>
+        <label class="add-label"><span data-i18n="addSiteLabel"></span>
+          <input type="text" id="add-input" placeholder="example.com" autocomplete="off" spellcheck="false" aria-describedby="add-error">
+        </label>
+        <button type="submit" class="btn btn-primary add-btn" data-i18n="addSite"></button>
+        <p class="error" id="add-error" role="alert"></p>
+      </form>
+      <ul class="site-list" id="site-list"></ul>
+    </div>
+  </section>
+
+</main>
+<script type="module" src="options.js"></script>
+</body>
+</html>

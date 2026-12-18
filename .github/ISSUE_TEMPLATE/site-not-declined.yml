@@ -1,0 +1,41 @@
+name: Site not declined
+description: A cookie banner the extension didn't decline, or declined wrongly.
+title: "[Site] "
+labels: ["site report"]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: Website
+      description: The site's address. The home page is enough; please don't paste links with personal details.
+      placeholder: example.com
+    validations:
+      required: true
+  - type: dropdown
+    id: what
+    attributes:
+      label: What happened?
+      options:
+        - The banner stayed and wasn't declined
+        - The banner was hidden but cookies were accepted
+        - The page broke (can't scroll, blank, keeps reloading)
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Your country
+      description: Banners often differ by region.
+      placeholder: Germany
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      description: Shown in chrome://extensions.
+      placeholder: 0.2.0
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Anything else that helps, such as the banner's buttons or a screenshot.

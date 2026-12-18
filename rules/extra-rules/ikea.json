@@ -1,0 +1,42 @@
+{
+  "name": "ikea-ccm",
+  "vendorUrl": "https://www.ikea.com/",
+  "runContext": {
+    "urlPattern": "^https://([a-z0-9-]+\\.)*ikea\\.com/"
+  },
+  "prehideSelectors": [],
+  "detectCmp": [
+    {
+      "exists": [
+        "ikea-cookie-consent",
+        "ccm-button[data-action=rejectOptional]"
+      ]
+    }
+  ],
+  "detectPopup": [
+    {
+      "visible": [
+        "ikea-cookie-consent",
+        "section.banner"
+      ]
+    }
+  ],
+  "optIn": [
+    {
+      "waitForThenClick": [
+        "ikea-cookie-consent",
+        "ccm-button[data-action=acceptAll]",
+        "button"
+      ]
+    }
+  ],
+  "optOut": [
+    {
+      "waitForThenClick": [
+        "ikea-cookie-consent",
+        "ccm-button[data-action=rejectOptional]",
+        "button"
+      ]
+    }
+  ]
+}

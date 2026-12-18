@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Bare "Manage" fixture</title>
+<style>body{font-family:sans-serif;margin:0} main{height:3000px;padding:20px}
+#cc{position:fixed;right:24px;bottom:24px;z-index:2147483000;width:420px;background:#141414;color:#f2f2f2;border-radius:16px;padding:22px;opacity:0;transition:opacity .25s}
+#cc.show{opacity:1} #cc .prefs,#cc .reject,#cc .save{display:none} #cc.open .prefs,#cc.open .reject,#cc.open .save{display:block} #cc.open .manage{display:none}
+#cc .row{display:flex;justify-content:space-between;padding:12px 0} #cc .sw{position:relative;width:42px;height:24px}
+#cc .sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0} #cc .sw span{position:absolute;inset:0;background:#3a3a3a;border-radius:99px}</style></head>
+<body><main><h1>Agency</h1><p>Work.</p></main>
+<div id="cc" role="dialog" aria-label="Cookie preferences"><h2>We use cookies</h2>
+<p>We use cookies to understand how people use our site and to measure our advertising. Necessary cookies are always on. <a href="#">Privacy policy</a></p>
+<div class="prefs">
+  <div class="row"><strong>Necessary</strong><label class="sw"><input type="checkbox" checked disabled aria-label="Necessary cookies"><span></span></label></div>
+  <div class="row"><strong>Analytics</strong><label class="sw"><input type="checkbox" id="an" aria-label="Analytics cookies"><span></span></label></div>
+  <div class="row"><strong>Marketing</strong><label class="sw"><input type="checkbox" id="mk" aria-label="Marketing cookies"><span></span></label></div>
+</div>
+<div><button type="button" class="reject">Reject all</button><button type="button" class="manage">Manage</button><button type="button" class="accept">Accept all</button><button type="button" class="save">Save choices</button></div>
+</div>
+<script>
+// Modelled on publicnectar.co.uk (Dec 2026): the first layer shows only "Manage" and "Accept all";
+// "Reject all" appears once Manage is pressed. autoconsent reads a bare "Manage" as "other".
+window.__choice=null;
+const cc=document.getElementById('cc');
+requestAnimationFrame(()=>cc.classList.add('show'));
+const done=(c)=>{window.__choice=c;cc.classList.remove('show');setTimeout(()=>cc.style.display='none',250)};
+cc.querySelector('.manage').onclick=()=>cc.classList.add('open');
+cc.querySelector('.accept').onclick=()=>done('accept');
+cc.querySelector('.reject').onclick=()=>done('reject');
+cc.querySelector('.save').onclick=()=>done({an:document.getElementById('an').checked,mk:document.getElementById('mk').checked});
+</script></body></html>

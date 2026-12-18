@@ -1,0 +1,8 @@
+{
+  "save": {
+    "fi": ["tallenna", "tallenna valinnat", "vahvista valinnat"],
+    "hu": ["mentés", "beállítások mentése", "kiválasztottak mentése"],
+    "ro": ["salvează", "salvează preferințele", "confirmă alegerile"],
+    "cs": ["uložit", "uložit nastavení", "potvrdit výběr"]
+  }
+}

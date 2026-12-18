@@ -1,0 +1,28 @@
+# Bear No Cookies API. See README.md for deploy steps.
+name = "bearnocookies-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Reports. Create with: npx wrangler d1 create bearnocookies-reports  (then paste the id below)
+[[d1_databases]]
+binding = "DB"
+database_name = "bearnocookies-reports"
+database_id = "bc1d61b5-dab5-4288-9171-9959cce416d6"
+migrations_dir = "migrations"
+
+# Signed rule packs in Workers KV. Create with: npx wrangler kv namespace create RULES_KV  (paste the id below)
+[[kv_namespaces]]
+binding = "RULES_KV"
+id = "22fcd30a35cb4efbb81fa2fc1d7d9507"
+
+[vars]
+RULE_PACK_KEY = "pack.json"
+
+# 10 reports per minute per client; the IP is the limiter key only and is never stored.
+[[ratelimits]]
+name = "REPORT_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+# ADMIN_TOKEN is a secret: npx wrangler secret put ADMIN_TOKEN

@@ -1,0 +1,112 @@
+<!--page {
+  "path": "/privacy",
+  "title": "Privacy policy | Bear No Cookies",
+  "description": "What Bear No Cookies stores, what it never collects and what we receive when you report a site. Written in plain words.",
+  "nav": "privacy",
+  "schema": ["WebPage"]
+} -->
+{{> header}}
+<main id="main">
+  <section class="page-hero" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <p class="eyebrow">Legal</p>
+      <h1 id="privacy-title">Privacy policy</h1>
+      <p>Last updated <time datetime="{{privacyDateIso}}">{{privacyDate}}</time>. Written in plain words, because you should be able to read it in five minutes.</p>
+    </div>
+  </section>
+  <div class="wrap legal">
+    <nav class="toc" aria-labelledby="toc-title" data-toc>
+      <p class="toc__title" id="toc-title">ON THIS PAGE</p>
+      <ol>
+        <li><a href="#summary">The short version</a></li>
+        <li><a href="#stays">What stays on your device</a></li>
+        <li><a href="#never">What we never collect</a></li>
+        <li><a href="#reports">When you send a report</a></li>
+        <li><a href="#bye">If you answer the goodbye question</a></li>
+        <li><a href="#permissions">Why the extension asks for permissions</a></li>
+        <li><a href="#website">This website</a></li>
+        <li><a href="#rights">Your rights</a></li>
+        <li><a href="#changes">Changes to this policy</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ol>
+    </nav>
+    <article class="policy">
+      <section id="summary" class="policy__summary" aria-labelledby="summary-h">
+        {{svg bear-content}}
+        <div>
+          <h2 id="summary-h">The short version</h2>
+          <ul>
+            <li>The extension works inside your browser. It doesn’t collect personal data.</li>
+            <li>Your settings stay in Chrome’s storage on your device.</li>
+            <li>We only receive data when you choose to send a report, and then only the site address, the problem you picked, your note and a few details about the banner.</li>
+            <li>No ads and no tracking, and we never sell data.</li>
+          </ul>
+        </div>
+      </section>
+      <section id="stays" aria-labelledby="stays-h">
+        <h2 id="stays-h">What stays on your device</h2>
+        <p>The extension saves a few things so it works the way you set it:</p>
+        <ul>
+          <li>How the Bear declines (Minimize or Hide)</li>
+          <li>The sites you allowed</li>
+          <li>The number of banners declined, shown in Settings</li>
+        </ul>
+        <p>These are kept with Chrome’s own storage. If you turn on Chrome sync, Chrome may copy your settings to your other devices through your Google account. That part is run by Google under Google’s privacy policy. We can’t see any of it.</p>
+        <p>Once a day the extension downloads updated banner rules from our server. That download sends nothing about you or the sites you visit.</p>
+      </section>
+      <section id="never" aria-labelledby="never-h">
+        <h2 id="never-h">What we never collect</h2>
+        <ul>
+          <li>Your browsing history or the pages you visit</li>
+          <li>The content of any page</li>
+          <li>Your cookies, logins or form data</li>
+          <li>Your name, email or any account details</li>
+        </ul>
+        <p>We don’t use analytics or tracking in the extension, we don’t show ads and we don’t sell or share data.</p>
+      </section>
+      <section id="reports" aria-labelledby="reports-h">
+        <h2 id="reports-h">When you send a report</h2>
+        <p>If a banner gets through and you tap “Send report”, we receive:</p>
+        <ul>
+          <li>The site address, such as example.com (never the full page link)</li>
+          <li>The problem you picked</li>
+          <li>Your note, if you write one</li>
+          <li>Details about the banner that help us fix it: which consent tool it uses, how far the Bear got, whether it was inside a frame and the page language</li>
+          <li>The extension version, decline mode and rules version</li>
+        </ul>
+        <p>We use reports only to fix how the Bear handles that site. We keep them for 12 months. Our server, hosted by Cloudflare, sees your IP address when the report arrives. We don’t store it.</p>
+      </section>
+      <section id="bye" aria-labelledby="bye-h">
+        <h2 id="bye-h">If you answer the goodbye question</h2>
+        <p>When you uninstall, Chrome opens a goodbye page that asks why you left. Answering is optional. If you do, we receive the reason you picked and your note. It isn’t linked to you.</p>
+      </section>
+      <section id="permissions" aria-labelledby="permissions-h">
+        <h2 id="permissions-h">Why the extension asks for permissions</h2>
+        <ul>
+          <li><b>Read and change data on the websites you visit</b>: needed to find a cookie banner on any site and press its reject button. The Bear only looks for banners and doesn’t send page content anywhere.</li>
+          <li><b>Storage</b>: to save your settings on your device.</li>
+          <li><b>Alarms</b>: to check for updated banner rules once a day.</li>
+          <li><b>Scripting</b>: some consent tools can only be declined through their own reject function. The Bear calls it with code that ships inside the extension. It never runs code downloaded from the internet.</li>
+        </ul>
+      </section>
+      <section id="website" aria-labelledby="website-h">
+        <h2 id="website-h">This website</h2>
+        <p>This website uses a privacy-first, cookieless analytics tool to count visits. It sets no cookies on your device. If that changes, we’ll update this section first.</p>
+      </section>
+      <section id="rights" aria-labelledby="rights-h">
+        <h2 id="rights-h">Your rights</h2>
+        <p>If you live in the EU or UK, you have the right to access, correct or delete personal data we hold about you, and to complain to your data protection authority. Since we don’t keep data that identifies you, a report or goodbye answer usually can’t be traced back to you. Write to us and we’ll help where we can.</p>
+        <p>The use of information received by the extension follows the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
+      </section>
+      <section id="changes" aria-labelledby="changes-h">
+        <h2 id="changes-h">Changes to this policy</h2>
+        <p>If we change this policy, we’ll update the date at the top. If a change affects what data the extension handles, we’ll say so in the release notes too.</p>
+      </section>
+      <section id="contact" aria-labelledby="contact-h">
+        <h2 id="contact-h">Contact</h2>
+        <p>Questions about privacy? Email <a class="code-chip" href="{{mailto}}">{{contactEmail}}</a>.</p>
+      </section>
+    </article>
+  </div>
+</main>
+{{> footer}}

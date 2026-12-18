@@ -1,0 +1,166 @@
+{
+  "extName": {
+    "message": "Bear No Cookies - Auto-Reject Cookie Banners",
+    "description": "Extension name, as shown in the Chrome Web Store and chrome://extensions"
+  },
+  "extDescription": {
+    "message": "Bear No Cookies declines cookie banners for you. It knows more than 1,730 banners and finds the reject button in 22 languages.",
+    "description": "Store and manifest description"
+  },
+  "wordmark": {
+    "message": "bear no cookies",
+    "description": "Wordmark, always lowercase"
+  },
+  "toastDeclined": {
+    "message": "Cookies declined",
+    "description": "Toast after a banner was declined"
+  },
+  "toastClose": {
+    "message": "Close",
+    "description": "Accessible label of the toast close button"
+  },
+  "stateDeclined": {
+    "message": "Cookies declined",
+    "description": "Popup title"
+  },
+  "stateNothing": {
+    "message": "Nothing to decline",
+    "description": "Popup title"
+  },
+  "statePaused": {
+    "message": "Paused on this site",
+    "description": "Popup title"
+  },
+  "siteOn": {
+    "message": "On for this site",
+    "description": "Popup switch label"
+  },
+  "siteOff": {
+    "message": "Off for this site",
+    "description": "Popup switch label"
+  },
+  "reportSite": {
+    "message": "Report site",
+    "description": "Popup button"
+  },
+  "settings": {
+    "message": "Settings",
+    "description": "Popup button and options page title"
+  },
+  "back": {
+    "message": "Back",
+    "description": "Accessible label of the back button"
+  },
+  "reportTitle": {
+    "message": "Report this site",
+    "description": "Report screen title"
+  },
+  "reportQuestion": {
+    "message": "What went wrong?",
+    "description": "Report screen question"
+  },
+  "reasonBanner": {
+    "message": "Banner still showing",
+    "description": "Report reason chip"
+  },
+  "reasonBroken": {
+    "message": "Page looks broken",
+    "description": "Report reason chip"
+  },
+  "reasonOther": {
+    "message": "Something else",
+    "description": "Report reason chip"
+  },
+  "notePlaceholder": {
+    "message": "Add a note (optional)",
+    "description": "Report note placeholder"
+  },
+  "sendReport": {
+    "message": "Send report",
+    "description": "Report button"
+  },
+  "reportFootnote": {
+    "message": "Sends the site name, your choice and your note, plus banner details to help us fix it.",
+    "description": "Under the Send report button"
+  },
+  "reportSent": {
+    "message": "Report sent",
+    "description": "Report sent title"
+  },
+  "reportThanks": {
+    "message": "The Bear’s on it.",
+    "description": "Report sent heading"
+  },
+  "reportBody": {
+    "message": "We’ll look into this site and fix it in a future update. You don’t have to do anything else.",
+    "description": "Report sent body"
+  },
+  "done": {
+    "message": "Done",
+    "description": "Closes the popup"
+  },
+  "bannersDeclinedLabel": {
+    "message": "Banners declined",
+    "description": "Settings counter label (shown upper case)"
+  },
+  "sinceInstalled": {
+    "message": "since you installed the Bear",
+    "description": "Under the counter"
+  },
+  "howHeading": {
+    "message": "How the Bear declines",
+    "description": "Settings section"
+  },
+  "howIntro": {
+    "message": "Choose what you see when the Bear declines a banner.",
+    "description": "Settings section intro"
+  },
+  "modeMinimize": {
+    "message": "Minimize",
+    "description": "Mode name"
+  },
+  "modeMinimizeDesc": {
+    "message": "The banner shrinks into the corner and becomes a thin “Cookies declined” message.",
+    "description": "Mode description"
+  },
+  "modeHide": {
+    "message": "Hide",
+    "description": "Mode name"
+  },
+  "modeHideDesc": {
+    "message": "The banner is hidden before it shows. No message.",
+    "description": "Mode description"
+  },
+  "allowedHeading": {
+    "message": "Sites you allowed",
+    "description": "Settings section"
+  },
+  "allowedIntro": {
+    "message": "The Bear doesn’t decline banners on these sites.",
+    "description": "Settings section intro"
+  },
+  "addSiteLabel": {
+    "message": "Add a site",
+    "description": "Input label"
+  },
+  "addSite": {
+    "message": "Add site",
+    "description": "Button"
+  },
+  "addSiteError": {
+    "message": "Enter a site address, like example.com.",
+    "description": "Inline error"
+  },
+  "declineAgain": {
+    "message": "Decline here again",
+    "description": "Removes a site from the allowed list"
+  },
+  "noSites": {
+    "message": "No sites yet.",
+    "description": "Empty allowed list"
+  },
+  "reportProblem": {
+    "message": "Report a problem",
+    "description": "Settings footer link"
+  }
+}

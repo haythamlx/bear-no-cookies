@@ -1,0 +1,15 @@
+{
+  "name": "bearnocookies-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "npx http-server dist -p 8080 -e html -c-1",
+    "check": "node test/check.mjs",
+    "shots": "node test/shots.mjs",
+    "deploy": "node build.mjs && npx wrangler pages deploy"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

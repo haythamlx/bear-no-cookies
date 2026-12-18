@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Reject fixture</title>
+<style>body{font-family:sans-serif;margin:0} main{height:3000px;padding:20px}
+#cc{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #333;padding:20px;z-index:10;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
+.lock{overflow:hidden}</style></head>
+<body class="lock"><main><h1>Daily Ridge</h1><p>Article text.</p></main>
+<script>
+setTimeout(()=>{
+  const d=document.createElement('div');d.id='cc';
+  d.innerHTML='<p>We use cookies to improve your experience and for personalised advertising. You can accept all cookies or reject non-essential cookies. See our cookie policy.</p><button id="acc">Accept all</button> <button id="rej">Reject all</button>';
+  document.body.appendChild(d);
+  window.__choice=null;
+  d.querySelector('#acc').onclick=()=>{window.__choice='accept';d.remove();document.body.classList.remove('lock')};
+  d.querySelector('#rej').onclick=()=>{window.__choice='reject';d.remove();document.body.classList.remove('lock')};
+},300);
+</script></body></html>

@@ -1,0 +1,37 @@
+{
+  "name": "bearnocookies",
+  "version": "0.2.0",
+  "description": "Bear No Cookies: a Chrome extension that declines cookie banners.",
+  "license": "MIT",
+  "author": "Haytham Bassiouny",
+  "homepage": "https://bearnocookies.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haythamlx/bearnocookies.git"
+  },
+  "bugs": {
+    "url": "https://github.com/haythamlx/bearnocookies/issues"
+  },
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "test": "node --test test/unit.test.mjs",
+    "test:e2e": "node scripts/build.mjs && node test/e2e.mjs",
+    "test:backend": "node test/e2e-backend.mjs",
+    "keygen": "node scripts/keygen.mjs",
+    "pack": "node scripts/make-pack.mjs --key keys/rule-pack-signing.pem",
+    "zip": "node scripts/build.mjs && cd dist && zip -qr ../bearnocookies-$npm_package_version.zip ."
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.63.0"
+  },
+  "dependencies": {
+    "@duckduckgo/autoconsent": "19.1.0"
+  },
+  "private": true,
+  "type": "module"
+}

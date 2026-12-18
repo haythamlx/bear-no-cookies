@@ -1,0 +1,9 @@
+# Cloudflare Pages settings for `npx wrangler pages deploy` (see README.md).
+name = "bearnocookies-website"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bearnocookies-reports"
+database_id = "bc1d61b5-dab5-4288-9171-9959cce416d6"

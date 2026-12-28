@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>InMobi: "Reject all" keeps legitimate interest (tide-forecast.com)</title></head>
+<body>
+<main><h1>Tides</h1><p>Ordinary page text.</p></main>
+<div id="qc-cmp2-container"></div>
+<script>
+  // "Reject all" only refuses consent; legitimate interest has a screen of its own
+  const box = document.getElementById('qc-cmp2-container');
+  window.__presses = [];
+  let saved = [2, 7];
+  let status = 'cmpuishown';
+  let objected = false;
+  const save = () => { if (objected) saved = []; window.__saved = saved; status = 'useractioncomplete'; box.innerHTML = ''; };
+  const actions = {
+    more: () => draw('consent'), interest: () => draw('interest'), partners: () => {}, accept: () => {}, save,
+    reject: save, object: () => (objected = true),
+  };
+  function draw(screen) {
+    const b = (mode, label, act) => `<button mode="${mode}" data-act="${act}">${label}</button>`;
+    const inner = screen === 'summary'
+      ? `<div class="qc-cmp2-summary-buttons">${b('secondary', 'MORE OPTIONS', 'more')}${b('primary', 'AGREE', 'accept')}</div>`
+      : `<div class="qc-cmp2-consent-info">Your choices</div><div class="qc-cmp2-main"><div class="qc-cmp2-header-links">${screen === 'consent' ? b('link', 'REJECT ALL', 'reject') : b('link', 'OBJECT ALL', 'object')}${b('link', 'ACCEPT ALL', 'accept')}</div></div>
+         <div class="qc-cmp2-footer-links">${b('link', 'PARTNERS', 'partners')}${b('link', 'LEGITIMATE INTEREST', 'interest')}</div><div class="qc-cmp2-buttons-desktop">${b('primary', 'SAVE & EXIT', 'save')}</div>`;
+    box.innerHTML = `<div id="qc-cmp2-ui" style="position:fixed;top:80px;left:20%;width:60%;padding:20px;background:#fff;border:1px solid #999"><p>We value your privacy. We and our partners store and access cookies on your device.</p>${inner}</div>`;
+    box.querySelectorAll('button').forEach((el) => (el.onclick = () => { window.__presses.push(el.dataset.act); actions[el.dataset.act](); }));
+  }
+  window.__tcfapi = (cmd, v, cb) => {
+    if (cmd === 'displayConsentUi') draw('summary');
+    if (cmd === 'addEventListener') cb({ eventStatus: status, listenerId: 1, purpose: { legitimateInterests: Object.fromEntries(saved.map((p) => [p, true])) } }, true);
+  };
+  draw('summary');
+</script>
+</body>
+</html>

@@ -119,7 +119,7 @@ export function snapshotBanner(el) {
   return { el, rect, clone, parent: el.parentNode, style: getComputedStyle(el) };
 }
 
-function stillShown(el) {
+export function stillShown(el) {
   if (!el || !el.isConnected) return false;
   const r = el.getBoundingClientRect();
   const cs = getComputedStyle(el);

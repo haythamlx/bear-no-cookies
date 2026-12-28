@@ -54,3 +54,17 @@ export function collapseRepeat(text) {
   }
   return t;
 }
+
+const REJECT_NAME = /(^| )(reject|decline|deny|refuse)(all|cookies?|consent)?( |$)/;
+const ACCEPT_NAME = /(^| )(accept|allow|agree|grant|approve)(all|cookies?|consent)?( |$)/;
+
+/**
+ * Whether a button's own names in the page's code (id, class, data attributes) call it the reject button, for
+ * labels that don't say so (filfan.com: "Close", id "consent-reject-all").
+ */
+export function isNamedReject(names) {
+  const words = names
+    .filter(Boolean)
+    .map((n) => String(n).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/[^a-z]+/g, ' ').trim());
+  return words.some((n) => REJECT_NAME.test(n)) && !words.some((n) => ACCEPT_NAME.test(n));
+}

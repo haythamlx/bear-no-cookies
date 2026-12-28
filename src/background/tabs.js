@@ -1,5 +1,5 @@
 // Per-tab state, kept in chrome.storage.session so it survives the service worker sleeping.
-// TabState = { status: "declined" | "nothing" | "paused", declinedOnPage, hostname, cmps: [], diag }
+// TabState = { status: "declined" | "nothing" | "paused", declinedOnPage, declinedAt, page, hostname, cmps: [], diag }
 
 const key = (tabId) => `tab:${tabId}`;
 

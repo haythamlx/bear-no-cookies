@@ -19,6 +19,7 @@ export const DEFAULT_WORDS = {
     pl: ['zapisz', 'zapisz ustawienia', 'zapisz wybór', 'potwierdź', 'potwierdź wybór', 'zezwól na wybór'],
     sv: ['spara', 'spara inställningar', 'spara val', 'bekräfta', 'bekräfta val', 'tillåt urval'],
     da: ['gem', 'gem indstillinger', 'gem valg', 'bekræft', 'bekræft valg', 'tillad valgte'],
+    ar: ['حفظ', 'حفظ التفضيلات', 'حفظ تفضيلاتي', 'حفظ الإعدادات', 'حفظ الاختيارات', 'حفظ اختياراتي', 'حفظ وإغلاق', 'تأكيد', 'تأكيد الاختيار', 'تأكيد الاختيارات', 'تأكيد اختياراتي'],
   },
   // "Only necessary" buttons that autoconsent's classifier misses (it reads some as "other").
   // Matched exactly, and only on a consent popup, as the Bear's own reject step.
@@ -34,6 +35,7 @@ export const DEFAULT_WORDS = {
     es: ['aceptar solo las necesarias', 'solo necesarias', 'solo las necesarias', 'aceptar solo necesarias', 'solo cookies necesarias'],
     it: ['accetta solo necessari', 'solo necessari', 'accetta solo i necessari', 'solo cookie necessari'],
     nl: ['alleen noodzakelijke', 'alleen noodzakelijke accepteren', 'alleen noodzakelijke cookies', 'alleen essentiële'],
+    ar: ['الضرورية فقط', 'ملفات تعريف الارتباط الضرورية فقط', 'قبول الضرورية فقط', 'السماح بالضرورية فقط', 'الأساسية فقط', 'قبول الأساسية فقط'],
   },
   // Bare "open the settings" buttons that autoconsent's classifier reads as "other" (publicnectar.co.uk:
   // "Manage" next to "Accept all"). Matched exactly, and only on a consent popup, for the settings-layer step.
@@ -46,6 +48,7 @@ export const DEFAULT_WORDS = {
     it: ['gestisci', 'gestisci preferenze', 'gestisci le preferenze', 'gestisci cookie', 'personalizza', 'opzioni', 'scegli'],
     nl: ['beheren', 'voorkeuren beheren', 'cookies beheren', 'opties', 'kiezen'],
     pt: ['gerir', 'gerenciar', 'opções', 'escolher'],
+    ar: ['تخصيص', 'تخصيص الإعدادات', 'تخصيص الاختيارات', 'إدارة', 'إدارة التفضيلات', 'إدارة الإعدادات', 'إدارة ملفات تعريف الارتباط', 'إدارة ملفات الارتباط', 'التفضيلات', 'الإعدادات', 'خيارات', 'إعدادات ملفات تعريف الارتباط', 'إعدادات ملفات الارتباط'],
   },
   // Toggle labels that mean "required": the Bear leaves these alone.
   required: {
@@ -55,6 +58,7 @@ export const DEFAULT_WORDS = {
     es: ['necesarias', 'estrictamente necesarias', 'esenciales', 'siempre activo'],
     it: ['necessari', 'strettamente necessari', 'essenziali', 'sempre attivo'],
     nl: ['noodzakelijk', 'strikt noodzakelijk', 'essentieel', 'altijd actief'],
+    ar: ['ضرورية', 'الضرورية', 'ضروري', 'أساسية', 'الأساسية', 'مطلوبة', 'مفعلة دائما', 'نشطة دائما'],
   },
   // Text that is never clicked, whatever else it matches.
   never: {
@@ -64,6 +68,7 @@ export const DEFAULT_WORDS = {
     es: ['aceptar todo', 'aceptar todas', 'aceptar', 'acepto', 'permitir todo', 'permitir todas', 'seleccionar todo'],
     it: ['accetta tutto', 'accetta tutti', 'accetta', 'accetto', 'consenti tutto', 'seleziona tutto'],
     nl: ['alles accepteren', 'alle accepteren', 'accepteren', 'akkoord', 'alles toestaan', 'alles selecteren'],
+    ar: ['قبول الكل', 'قبول الجميع', 'قبول', 'أقبل', 'أوافق', 'موافق', 'موافقة', 'السماح', 'السماح للكل', 'السماح بالكل', 'قبول ملفات تعريف الارتباط', 'قبول ملفات الارتباط', 'قبول ملفات الإرتباط', 'قبول جميع ملفات تعريف الارتباط'],
   },
 };
 

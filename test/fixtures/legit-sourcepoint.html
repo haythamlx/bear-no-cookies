@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sourcepoint: "Essential only" keeps legitimate interest (news.sky.com)</title></head>
+<body>
+<!-- ?stuck: the settings never open. ?reload: the page reloads itself after the answer, as Sky's does -->
+<main><h1>News</h1><p>Ordinary page text.</p></main>
+<script>
+  window.__presses = [];
+  let saved = [2, 7];
+  let status = 'cmpuishown';
+  const frame = (src) => { const d = document.createElement('div'); d.id = `sp_message_container_${document.querySelectorAll('iframe').length + 1}`; d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:260px;z-index:10'; d.innerHTML = `<iframe src="${src}" style="width:100%;height:100%;background:#fff"></iframe>`; document.body.append(d); };
+  window.__tcfapi = (cmd, v, cb) => cmd === 'addEventListener' && cb({ eventStatus: status, listenerId: 1, purpose: { legitimateInterests: Object.fromEntries(saved.map((p) => [p, true])) } }, true);
+  window.addEventListener('message', (e) => {
+    window.__presses.push(e.data);
+    if (e.data === 'settings') { if (location.search !== '?stuck') frame('/privacy-manager/index.html?message_id=2'); return; }
+    if (e.data === 'reject-all') saved = [];
+    window.__saved = saved;
+    status = 'useractioncomplete';
+    if (location.search === '?reload') { sessionStorage.answered = 1; setTimeout(() => location.reload(), 1500); }
+    setTimeout(() => document.querySelectorAll('[id^=sp_message_container]').forEach((el) => el.remove()), 200);
+  });
+  if (sessionStorage.answered) document.title = 'reloaded';
+  else frame('/index.html?message_id=1');
+</script>
+</body>
+</html>

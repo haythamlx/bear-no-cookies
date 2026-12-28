@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Late banner</title></head>
+<body>
+<!-- skyscanner style: a busy loading screen, and the banner only after autoconsent's own checks have run out -->
+<div id="loader">Loading</div>
+<script>
+  window.__choice = null;
+  setInterval(() => document.getElementById('loader').setAttribute('data-tick', Date.now()), 100);
+  setTimeout(() => {
+    const el = document.createElement('div');
+    el.id = 'cc';
+    el.setAttribute('role', 'dialog');
+    el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;padding:24px;background:#eff1f8;z-index:99';
+    el.innerHTML = '<h2>Wir respektieren deine Privatsphäre</h2><p>Wir verwenden Cookies oder ähnliche Technologien, um Informationen auf deinem Gerät zu speichern.</p>' +
+      '<button data-c="accept">Alle akzeptieren</button> <button data-c="settings">Einstellungen verwalten</button> <button data-c="essential">Nur essenzielle Cookies</button>';
+    el.addEventListener('click', (e) => { if (e.target.dataset.c) { window.__choice = e.target.dataset.c; el.remove(); } });
+    document.body.append(el);
+  }, 14000);
+</script>
+</body>
+</html>

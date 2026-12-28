@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>Close button</title></head>
+<body>
+<!-- A "Close" button that nothing calls a reject: it may count as consent, so leave the banner alone -->
+<main><h1>موقع</h1><p>صفحة عادية</p></main>
+<div id="banner" style="position:fixed;left:0;right:0;bottom:0;padding:20px;background:#111;color:#fff;z-index:10">
+  <p>إعدادات الخصوصية وملفات تعريف الارتباط</p>
+  <p>نستخدم ملفات تعريف الارتباط (الكوكيز) لأغراض التحليلات والإعلانات، لتحسين تجربتك على الموقع. حدد ما توافق عليه أدناه:</p>
+  <label><input type="checkbox" checked> الإعلانات المخصصة</label> <label><input type="checkbox" checked> مشاركة بياناتك مع الإعلانات</label>
+  <button id="consent-accept-all" class="btn btn-primary">قبول</button>
+  <button id="banner-close" class="btn btn-ghost">إغلاق</button>
+</div>
+<script>
+  window.__choice = null;
+  for (const b of document.querySelectorAll('button')) b.onclick = () => { window.__choice = b.id; document.getElementById('banner').remove(); };
+</script>
+</body>
+</html>

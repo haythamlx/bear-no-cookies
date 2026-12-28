@@ -1,4 +1,4 @@
-# Chrome Web Store listing: Bear No Cookies 0.2.0
+# Chrome Web Store listing: Bear No Cookies 0.2.1
 
 ## Store listing tab
 
@@ -18,7 +18,8 @@ Bear No Cookies declines cookie banners for you. It presses "Reject all" or "Onl
 It never clicks Accept. If it can't find a way to say no, it leaves the banner where it is.
 
 • Declines 1,700+ known banners, including OneTrust, Cookiebot, Didomi, Usercentrics and Sourcepoint, and reads reject buttons in 22 languages
-• Also handles banners that sites build themselves
+• Also handles banners that sites build themselves, banners that show up late, and pages with two banners
+• Objects to "legitimate interest" where OneTrust, InMobi or Sourcepoint's reject button leaves it on
 • Shrinks the banner into a small "Cookies declined" note, or hides it completely
 • Turn it off for any site with one switch
 • Report a site it gets wrong in two taps
@@ -39,7 +40,7 @@ Bear No Cookies declines cookie consent banners on websites for the user, by cho
 **Permission justifications:**
 - `storage`: Saves the user's settings (Minimize or Hide, sites where the Bear is turned off), the count of banners declined, the current page's result for the popup, and the latest verified banner rules.
 - `alarms`: Schedules one check a day for updated banner rules, so fixes reach users without a new extension release.
-- `scripting`: Some consent tools can only be declined through their own JavaScript function (for example Didomi or Cookiebot's reject call). The extension runs fixed functions that ship inside the extension in the page to call that function. No remote code is ever run.
+- `scripting`: Some consent tools can only be declined through their own JavaScript function (for example Didomi or Cookiebot's reject call). The extension runs fixed functions that ship inside the extension in the page to call that function, and to read back the saved choice so it can switch off any "legitimate interest" that is left. That choice is used on the spot and never sent anywhere. No remote code is ever run.
 - Host permissions (`http://*/*`, `https://*/*`): Cookie banners appear on any website, so the content script has to run on every site to find and decline them. It reads only the banner, and sends nothing about the page anywhere unless the user sends a report.
 
 **Remote code:** No, I am not using remote code. (Rule updates are signed JSON data; all code ships in the package.)

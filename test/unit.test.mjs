@@ -135,3 +135,16 @@ test('settings words: bare "Manage" buttons', () => {
   assert.ok(!matchesExact('Learn more', words, 'settings', 'en'));
   assert.ok(!matchesExact('Accept all', words, 'settings', 'en'));
 });
+
+test('isNamedReject: what the page code calls a button', async () => {
+  const { isNamedReject } = await import('../src/shared/consent-label.js');
+  assert.ok(isNamedReject(['consent-reject-all', 'ff-btn ff-btn-ghost']));
+  assert.ok(isNamedReject(['btnRejectAll']));
+  assert.ok(isNamedReject(['', 'cookie__decline']));
+  assert.ok(isNamedReject(['denyall']));
+  assert.ok(!isNamedReject(['banner-close', 'btn btn-ghost']));
+  assert.ok(!isNamedReject(['consent-accept-all']));
+  assert.ok(!isNamedReject(['accept-or-reject']), 'names both: unclear');
+  assert.ok(!isNamedReject(['rejected-items']));
+  assert.ok(!isNamedReject([undefined, null, '']));
+});

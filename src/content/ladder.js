@@ -10,7 +10,7 @@ import { getPotentialPopups, getButtonData } from '@ac/heuristics';
 import { classifyButtonTextRegex, hasHeuristicPatterns } from '@ac/heuristic-classify';
 import { isElementVisible } from '@ac/utils';
 import { matchesExact, containsWord, normalizeText } from '../shared/words.js';
-import { isLabelledConsentPopup, collapseRepeat } from '../shared/consent-label.js';
+import { isLabelledConsentPopup, isNamedReject, collapseRepeat } from '../shared/consent-label.js';
 
 const SENSITIVE_PATH = /(^|[/_.-])(log-?in|sign-?in|signin|auth|account|checkout|payment|pay|billing|bank|banking|wallet|password)([/_.-]|$)/i;
 
@@ -83,8 +83,8 @@ function relabel(popup, words) {
 }
 
 /** Consent popups the heuristic can see, with their buttons classified (see relabel). */
-export function findConsentPopups(words) {
-  return getPotentialPopups(200, true)
+export function findConsentPopups(words, candidates = getPotentialPopups(200, true)) {
+  return candidates
     .filter((p) => p.text && hasHeuristicPatterns(p.text.trim(), 'popup'))
     .map((p) => relabel(p, words));
 }
@@ -107,32 +107,45 @@ function popupNames(el) {
   return out;
 }
 
+/** What the page's code calls a button. */
+const codeNames = (el) => [el.id, el.getAttribute('class'), el.getAttribute('name'), ...Object.values(el.dataset || {})];
+
 const kindOf = (b) => b.regexClassification || classifyButtonTextRegex(b.text);
 
 /**
  * A consent popup with a reject button that autoconsent's own heuristic will not press, as
- * { popup, button, why }, or null. Two cases:
+ * { popup, button, why }, or null. Three cases:
  *   - 'relabelled': consent text, but the reject button's label only reads as reject once hidden
  *     duplicate text is dropped (roll-over buttons, habitat.cc);
  *   - 'labelled': text autoconsent's patterns miss, but the popup is named "cookies" / "consent" and
- *     offers a plain reject / accept choice (see shared/consent-label.js; mattered.com).
- * Popups autoconsent can already act on (consent text and a reject button as it reads them) are left to it.
+ *     offers a plain reject / accept choice (see shared/consent-label.js; mattered.com);
+ *   - 'named': consent text and no reject label, but exactly one button with an unclear label is named reject in
+ *     the page's code ("Close", id "consent-reject-all"; filfan.com).
+ * Popups autoconsent can already act on (consent text and a reject button as it reads them) are left to it,
+ * unless plain is set: once it has found a consent tool it no longer looks for other banners. skip: buttons
+ * already pressed on this page.
  */
-export function findOwnRejectPopup(words, candidates = getPotentialPopups(200, true)) {
+export function findOwnRejectPopup(words, candidates = getPotentialPopups(200, true), { skip = null, plain = false } = {}) {
   const lang = pageLang();
   for (const raw of candidates) {
     const text = raw.text?.trim();
     if (!text) continue;
     const consentText = hasHeuristicPatterns(text, 'popup');
-    if (consentText && raw.buttons.some((b) => kindOf(b) === 'reject')) continue; // autoconsent handles it
+    const isPlain = consentText && raw.buttons.some((b) => kindOf(b) === 'reject');
+    if (isPlain && !plain) continue; // autoconsent handles it
     const p = relabel(raw);
     const kinds = p.buttons.map(kindOf);
     let why = null;
-    if (consentText && p.relabelled && kinds.includes('reject')) why = 'relabelled';
+    if (isPlain) why = 'plain';
+    else if (consentText && p.relabelled && kinds.includes('reject')) why = 'relabelled';
     else if (!consentText && isLabelledConsentPopup({ names: popupNames(p.element), text, buttonKinds: kinds })) why = 'labelled';
+    if (!why && consentText && !kinds.includes('reject')) {
+      const named = p.buttons.filter((b) => kindOf(b) === 'other' && !isNeverClick(b.text, words, lang) && isNamedReject(codeNames(b.element)));
+      if (named.length === 1 && !skip?.has(named[0].element)) return { popup: p, button: named[0], why: 'named' };
+    }
     if (!why) continue;
     const button = p.buttons.find((b) => kindOf(b) === 'reject' && !isNeverClick(b.text, words, lang));
-    if (button) return { popup: p, button, why };
+    if (button && !skip?.has(button.element)) return { popup: p, button, why };
   }
   return null;
 }
@@ -164,6 +177,16 @@ export async function declineViaRejectWords(found) {
 }
 
 const TOGGLE_SEL = 'input[type="checkbox"], [role="switch"], [role="checkbox"]';
+
+// Switches that are plain buttons and say their state only in the label: Framer's cookie banner has
+// "Toggle for Analytics is enabled", in English whatever the site's language (salla.com).
+const LABEL_TOGGLE = /^(?:toggle|switch)\b.*\b(enabled|disabled|on|off)$/i;
+
+function labelToggles(root) {
+  return [...root.querySelectorAll('button[aria-label]')].filter((b) => !b.matches(TOGGLE_SEL) && LABEL_TOGGLE.test(b.getAttribute('aria-label').trim()));
+}
+
+const isLabelToggleOn = (b) => /^(enabled|on)$/i.test(b.getAttribute('aria-label').trim().match(LABEL_TOGGLE)[1]);
 
 /** The text that names a toggle: its label, aria label, or the nearest row that holds only this toggle. */
 function toggleLabel(el) {
@@ -209,11 +232,16 @@ export function findOnToggles(root, words, lang) {
     if (containsWord(toggleLabel(el), words, 'required', lang)) continue;
     out.push(el);
   }
+  for (const el of labelToggles(root)) {
+    if (!isLabelToggleOn(el) || isLocked(el)) continue;
+    if (containsWord(toggleLabel(el), words, 'required', lang)) continue;
+    out.push(el);
+  }
   return out;
 }
 
 function countToggles(root) {
-  return root.querySelectorAll(TOGGLE_SEL).length;
+  return root.querySelectorAll(TOGGLE_SEL).length + labelToggles(root).length;
 }
 
 /** The settings layer after "Manage" was pressed: a dialog with toggles. */
@@ -280,6 +308,8 @@ export async function declineViaSettings(words, { timeout = 4000 } = {}) {
     const lab = t.closest('label') || (t.id && document.querySelector(`label[for="${CSS.escape(t.id)}"]`));
     if (lab) click(lab);
   }
+  // frameworks may redraw a switch a moment after the click
+  for (let i = 0; i < 5 && findOnToggles(layer, words, lang).length > 0; i++) await sleep(100);
   if (findOnToggles(layer, words, lang).length > 0) return { ok: false, step: 'toggles-stuck' };
 
   click(save.element);

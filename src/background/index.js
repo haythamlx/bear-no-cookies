@@ -1,6 +1,7 @@
 // Service worker: owns settings, per-tab state, the counter, rule packs and reports.
 
 import { snippets } from '@ac/eval-snippets';
+import { tcfSnippets } from './tcf.js';
 import { hostnameFromUrl, isAllowed, isRestrictedUrl, normalizeHostname } from '../shared/hostname.js';
 import { LOOP_LIMIT, LOOP_WINDOW_MS, RULE_CHECK_PERIOD_MINUTES } from '../shared/config.js';
 import { rulesFor, rulesVersion, checkForPack } from './rules.js';
@@ -85,6 +86,9 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 
 // ---------- messages ----------
 
+const RELOAD_MS = 15_000; // a page that loads again this soon after a decline did so because of it
+const pageOf = (url) => (url || '').split(/[?#]/)[0];
+
 async function handleInit(msg, sender) {
   const tabId = sender.tab?.id;
   const url = sender.url || msg.url;
@@ -92,11 +96,15 @@ async function handleInit(msg, sender) {
   const settings = await getSettings();
 
   if (msg.isTop && tabId != null) {
-    // A new page load in this tab: reset its state.
+    // A new page load in this tab: reset its state. Some sites reload themselves once a banner is answered
+    // (e.g. news.sky.com); the decline still stands then, so the popup should still say so.
     const paused = isAllowed(host, settings.allowedSites);
-    await withTab(tabId, () =>
-      setTab(tabId, { status: paused ? 'paused' : 'nothing', declinedOnPage: 0, hostname: host || '', cmps: [], diag: {} }),
-    );
+    await withTab(tabId, async () => {
+      const last = await getTab(tabId);
+      const reloaded = last?.status === 'declined' && last.page === pageOf(url) && Date.now() - last.declinedAt < RELOAD_MS;
+      const fresh = { status: 'nothing', declinedOnPage: 0, hostname: host || '', diag: {} };
+      return setTab(tabId, { ...(reloaded ? last : fresh), ...(paused && { status: 'paused' }), cmps: [] });
+    });
   }
 
   if (!host || isAllowed(host, settings.allowedSites)) return { enabled: false };
@@ -137,11 +145,12 @@ async function handleInit(msg, sender) {
 }
 
 async function handleEval(msg, sender) {
-  const fn = Object.prototype.hasOwnProperty.call(snippets, msg.snippetId) ? snippets[msg.snippetId] : null;
+  const own = Object.hasOwn(tcfSnippets, msg.snippetId);
+  const fn = own ? tcfSnippets[msg.snippetId] : Object.hasOwn(snippets, msg.snippetId) ? snippets[msg.snippetId] : null;
   if (!fn || sender.tab?.id == null) return { ok: false };
   try {
     const [res] = await chrome.scripting.executeScript({
-      target: { tabId: sender.tab.id, frameIds: [sender.frameId ?? 0] },
+      target: { tabId: sender.tab.id, frameIds: [own ? 0 : (sender.frameId ?? 0)] },
       world: 'MAIN',
       func: fn,
     });
@@ -166,6 +175,8 @@ async function handleDeclined(msg, sender) {
       ...s,
       status: 'declined',
       declinedOnPage: s.declinedOnPage + 1,
+      declinedAt: Date.now(),
+      page: pageOf(sender.tab.url),
       cmps: [...s.cmps, msg.cmp],
       diag: { ...s.diag, status: 'declined', cmp: msg.cmp, step: msg.via },
     };

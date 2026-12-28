@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>OneTrust: "Reject all" keeps legitimate interest (doodle.com)</title></head>
+<body>
+<!-- ?covered: the site's "Reject all" already covers legitimate interest. ?stuck: the settings never open. -->
+<main><h1>Calendar</h1><p>Ordinary page text.</p></main>
+<style>.ot-hide { display: none }</style>
+<div id="onetrust-consent-sdk">
+  <div id="onetrust-banner-sdk" style="position:fixed;left:0;right:0;bottom:0;padding:20px;background:#fff;border-top:1px solid #999">
+    <p>We and our partners store and access cookies on your device, with your consent or on the basis of legitimate interest.</p>
+    <button id="onetrust-accept-btn-handler">I Accept</button> <button id="onetrust-reject-all-handler">Reject All</button> <button id="onetrust-pc-btn-handler">Show Purposes</button>
+  </div>
+  <div id="onetrust-pc-sdk" class="ot-hide" style="position:fixed;top:40px;left:20%;width:60%;background:#fff;border:1px solid #999">
+    <button id="close-pc-btn-handler">Close</button>
+    <div id="purposes"><button class="ot-obj-leg-btn-handler ot-inactive-leg-btn" data-p="2">Object</button><button class="ot-obj-leg-btn-handler ot-inactive-leg-btn" data-p="7">Object</button><button class="category-vendors-list-handler">List of vendors</button></div>
+    <div id="ot-pc-lst" class="ot-hide"><button class="back-btn-handler">Back</button><ul id="ot-ven-lst"></ul></div>
+    <button class="save-preference-btn-handler">Confirm My Choices</button>
+  </div>
+</div>
+<script>
+  const q = (s) => document.querySelector(s);
+  const mode = location.search.slice(1);
+  window.__presses = [];
+  window.OnetrustActiveGroups = ',C0001,';
+  const live = { purposes: new Set([2, 7]), vendors: new Set([11, 21]) };
+  let saved = { purposes: [2, 7], vendors: [11, 21] };
+  let status = 'cmpuishown';
+  const save = () => { saved = { purposes: [...live.purposes], vendors: [...live.vendors] }; window.__saved = saved; status = 'useractioncomplete'; q('#onetrust-banner-sdk').classList.add('ot-hide'); q('#onetrust-pc-sdk').classList.add('ot-hide'); };
+  window.__tcfapi = (cmd, v, cb) => cmd === 'addEventListener' && cb({ eventStatus: status, listenerId: 1, purpose: { legitimateInterests: Object.fromEntries(saved.purposes.map((p) => [p, true])) } }, true);
+  q('#onetrust-accept-btn-handler').onclick = () => window.__presses.push('accept');
+  q('#onetrust-reject-all-handler').onclick = () => { window.__presses.push('reject'); if (mode === 'covered') { live.purposes.clear(); live.vendors.clear(); } save(); };
+  q('#onetrust-pc-btn-handler').onclick = () => { window.__presses.push('settings'); if (mode !== 'stuck') q('#onetrust-pc-sdk').classList.remove('ot-hide'); };
+  q('#close-pc-btn-handler').onclick = () => q('#onetrust-pc-sdk').classList.add('ot-hide');
+  q('.category-vendors-list-handler').onclick = () => setTimeout(() => { q('#ot-pc-lst').classList.remove('ot-hide'); q('#ot-ven-lst').innerHTML = [11, 21].map((n) => `<li><button class="ot-obj-leg-btn-handler ot-inactive-leg-btn" data-v="${n}">Object</button></li>`).join(''); }, 200);
+  q('.back-btn-handler').onclick = () => q('#ot-pc-lst').classList.add('ot-hide');
+  q('#onetrust-pc-sdk').addEventListener('click', (e) => { const { p, v } = e.target.dataset; if (p) live.purposes.delete(+p); if (v) live.vendors.delete(+v); });
+  q('.save-preference-btn-handler').onclick = save;
+</script>
+</body>
+</html>

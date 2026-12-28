@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar-SA" dir="rtl">
+<head><meta charset="utf-8"><title>Framer banner in Arabic</title></head>
+<body>
+<!-- salla.com: Framer's own cookie banner. Only "customize" and "accept"; the switches are plain buttons whose
+     state is only in an English aria-label, and nothing marks "necessary" as locked. -->
+<main><h1>متجر</h1><p>صفحة عادية</p></main>
+<div style="position:fixed;inset:auto 20px 20px auto;width:360px;z-index:10;background:#fff"><div id="banner" class="--framer-cookie-banner-container"></div></div>
+<script>
+  window.__choice = null;
+  const state = { 'ضرورية': true, 'التفضيلات': true, 'التحليلات': true, 'التسويق': true };
+  const banner = document.getElementById('banner');
+  const text = '<p>إعدادات ملفات تعريف الارتباط</p><p>نستخدم ملفات تعريف الارتباط لتحسين تجربتك، وتحليل زيارات الموقع، وتقديم محتوى مخصص. <span>اقرأ <a href="#">سياسة ملفات تعريف الارتباط</a>.</span></p>';
+  const close = (choice) => { window.__choice = choice; banner.parentElement.remove(); };
+  banner.innerHTML = text +
+    '<input type="button" id="customize" value="تخصيص"> <input type="button" id="accept" value="قبول ملفات الإرتباط">';
+  document.getElementById('accept').onclick = () => close('accept');
+  document.getElementById('customize').onclick = () => {
+    banner.innerHTML = text + Object.keys(state).map((k) => `<div><div><p>${k}</p><button data-k="${k}"><div></div></button></div><p>وصف</p></div>`).join('') +
+      '<input type="button" id="save" value="حفظ التفضيلات">';
+    const draw = (b) => b.setAttribute('aria-label', `Toggle for ${b.dataset.k} is ${state[b.dataset.k] ? 'enabled' : 'disabled'}`);
+    banner.querySelectorAll('button').forEach((b) => {
+      draw(b);
+      b.onclick = () => { state[b.dataset.k] = !state[b.dataset.k]; setTimeout(() => draw(b), 60); };
+    });
+    document.getElementById('save').onclick = () => close(Object.values(state).join());
+  };
+</script>
+</body>
+</html>

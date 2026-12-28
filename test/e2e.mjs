@@ -158,6 +158,47 @@ async function visit(path, wait = 4500) {
   await page.close();
 }
 
+// 3c5. A busy page whose banner only appears after 14 s (skyscanner), when autoconsent's own checks have run out
+{
+  await sw.evaluate(async () => chrome.storage.session.remove(Object.keys(await chrome.storage.session.get(null)).filter((k) => k.startsWith('loop:'))));
+  const page = await visit('late-banner.html', 20000);
+  const choice = await page.evaluate(() => window.__choice);
+  check('late-banner: still declines', choice === 'essential', `choice=${JSON.stringify(choice)}`);
+  const st = await popupState(page);
+  check('late-banner: popup shows declined', st.tab?.status === 'declined', JSON.stringify(st.tab?.status));
+  await page.close();
+}
+
+// 3c6. Framer's cookie banner in Arabic (salla.com): customize, switch off all but "necessary", save
+{
+  await sw.evaluate(async () => chrome.storage.session.remove(Object.keys(await chrome.storage.session.get(null)).filter((k) => k.startsWith('loop:'))));
+  const page = await visit('framer-arabic.html', 7000);
+  const choice = await page.evaluate(() => window.__choice);
+  check('framer-arabic: keeps only necessary and saves', choice === 'true,false,false,false', `choice=${JSON.stringify(choice)}`);
+  const st = await popupState(page);
+  check('framer-arabic: popup shows declined', st.tab?.status === 'declined', JSON.stringify(st.tab?.status));
+  await page.close();
+}
+
+// 3c7. A reject button that says "Close" and is only named reject in the page's code (filfan.com)
+{
+  await sw.evaluate(async () => chrome.storage.session.remove(Object.keys(await chrome.storage.session.get(null)).filter((k) => k.startsWith('loop:'))));
+  const page = await visit('named-reject.html', 5000);
+  const choice = await page.evaluate(() => window.__choice);
+  check('named-reject: presses it', choice === 'consent-reject-all', `choice=${JSON.stringify(choice)}`);
+  const st = await popupState(page);
+  check('named-reject: popup shows declined', st.tab?.status === 'declined', JSON.stringify(st.tab?.status));
+  await page.close();
+}
+
+// 3c8. The same banner with a plain "Close": leave it alone
+{
+  const page = await visit('plain-close.html', 5000);
+  const choice = await page.evaluate(() => window.__choice);
+  check('plain-close: left alone', choice === null, `choice=${JSON.stringify(choice)}`);
+  await page.close();
+}
+
 // 3d. A labelled dialog that is not about cookies: leave it alone
 {
   const page = await visit('newsletter.html', 5000);
@@ -165,6 +206,87 @@ async function visit(path, wait = 4500) {
   check('newsletter: left alone', choice === null, `choice=${JSON.stringify(choice)}`);
   const st = await popupState(page);
   check('newsletter: not declined', st.tab?.status !== 'declined', JSON.stringify(st.tab?.status));
+  await page.close();
+}
+
+// 3e. More than one banner, one that comes back, and a reject button that does nothing (filgoal.com)
+{
+  const clear = () => sw.evaluate(async () => chrome.storage.session.remove(Object.keys(await chrome.storage.session.get(null)).filter((k) => k.startsWith('loop:'))));
+  const shown = (page) => page.evaluate(() => [...document.querySelectorAll('#home, .fc-dialog-container, #mine')].filter((e) => e.checkVisibility({ visibilityProperty: true })).length);
+  await clear();
+  const [two, late, back] = await Promise.all(['two-banners', 'second-banner-late', 'banner-returns'].map((n) => visit(`${n}.html`, 16000)));
+  for (const [name, page] of Object.entries({ 'two-banners': two, 'second-banner-late': late, 'banner-returns': back })) {
+    const choice = await page.evaluate(() => window.__choice);
+    check(`${name}: both declined, none left`, choice.length === 2 && !choice.some((c) => /accept|fc-cta-consent/.test(c)) && (await shown(page)) === 0, JSON.stringify(choice));
+    await page.close();
+  }
+  await clear();
+  const [dead, mine] = await Promise.all(['dead-reject.html', 'reopened-by-user.html'].map(async (n) => {
+    const page = await ctx.newPage();
+    await page.goto(`${base}/${n}`);
+    let toast = false;
+    for (let i = 0; i < 70; i++) {
+      if (i === 40 && n.startsWith('reopened')) await page.click('header button');
+      toast ||= await page.evaluate(() => !!document.querySelector('bnc-toast'));
+      await sleep(200);
+    }
+    return { page, toast };
+  }));
+  const presses = await dead.page.evaluate(() => window.__choice.length);
+  check('dead-reject: no "declined" toast', !dead.toast);
+  check('dead-reject: banner left as it is', (await shown(dead.page)) === 1);
+  check('dead-reject: pressed twice at most', presses >= 1 && presses <= 2, `presses=${presses}`);
+  check('dead-reject: site header still there', await dead.page.evaluate(() => document.getElementById('site-header').checkVisibility({ visibilityProperty: true })));
+  check('reopened-by-user: left alone', (await shown(mine.page)) === 1);
+  await dead.page.close();
+  await mine.page.close();
+}
+
+// 3f. "Accept or pay": nothing to decline, so nothing is hidden and nothing is claimed (transfermarkt.com)
+{
+  const page = await ctx.newPage();
+  await page.goto(`${base}/accept-or-pay.html`);
+  let toast = false;
+  for (let i = 0; i < 40; i++) { toast ||= await page.evaluate(() => !!document.querySelector('bnc-toast')); await sleep(200); }
+  check('accept-or-pay: no "declined" toast', !toast);
+  check('accept-or-pay: banner left as it is', await page.evaluate(() => document.getElementById('sp_message_container_1').checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !window.__choice));
+  await page.close();
+}
+
+// 3g. Sites whose "Reject all" leaves legitimate interest on: object to that too (doodle, tide-forecast, news.sky.com)
+{
+  const clear = () => sw.evaluate(async () => chrome.storage.session.remove(Object.keys(await chrome.storage.session.get(null)).filter((k) => k.startsWith('loop:'))));
+  const run = async (path) => {
+    const page = await ctx.newPage();
+    await page.goto(`${base}/${path}`);
+    let toast = false;
+    for (let i = 0; i < 90; i++) { toast ||= await page.evaluate(() => !!document.querySelector('bnc-toast')); await sleep(200); }
+    const r = await page.evaluate(() => ({ saved: window.__saved, presses: window.__presses, left: [...document.querySelectorAll('#onetrust-banner-sdk, #onetrust-pc-sdk, #qc-cmp2-ui, iframe')].filter((e) => e.checkVisibility()).length }));
+    await page.close();
+    return { ...r, toast };
+  };
+  const ok = (r) => r.toast && r.left === 0 && !r.presses.includes('accept');
+  await clear();
+  const [oneTrust, inMobi, sourcepoint] = await Promise.all(['legit-onetrust.html', 'legit-inmobi.html', 'legit-sourcepoint.html'].map(run));
+  check('legit-onetrust: purposes and vendors objected to', ok(oneTrust) && oneTrust.saved.purposes.length === 0 && oneTrust.saved.vendors.length === 0, JSON.stringify(oneTrust));
+  check('legit-inmobi: objected to all', ok(inMobi) && inMobi.saved.length === 0, JSON.stringify(inMobi));
+  check('legit-sourcepoint: rejected all from the settings', ok(sourcepoint) && sourcepoint.saved.length === 0, JSON.stringify(sourcepoint));
+  await clear();
+  const [covered, stuck, spStuck] = await Promise.all(['legit-onetrust.html?covered', 'legit-onetrust.html?stuck', 'legit-sourcepoint.html?stuck'].map(run));
+  check('legit-onetrust covered: no extra steps', ok(covered) && covered.presses.join() === 'reject', JSON.stringify(covered));
+  check('legit-onetrust stuck: still declined', ok(stuck) && stuck.presses.join() === 'reject,settings', JSON.stringify(stuck));
+  check('legit-sourcepoint stuck: falls back to the reject button', ok(spStuck) && spStuck.presses.join() === 'settings,essential-only', JSON.stringify(spStuck));
+}
+
+// 3h. A site that reloads itself after the answer: the popup still says declined, until the person moves on
+{
+  await sw.evaluate(async () => chrome.storage.session.remove(Object.keys(await chrome.storage.session.get(null)).filter((k) => k.startsWith('loop:'))));
+  const page = await visit('legit-sourcepoint.html?reload', 9000);
+  const st = await popupState(page);
+  check('reload after the answer: popup says declined', (await page.title()) === 'reloaded' && st.tab?.status === 'declined', JSON.stringify(st.tab?.status));
+  await page.goto(`${base}/nothing.html`);
+  await sleep(1500);
+  check('reload after the answer: another page starts afresh', (await popupState(page)).tab?.status === 'nothing');
   await page.close();
 }
 
@@ -209,7 +331,7 @@ async function visit(path, wait = 4500) {
 // 7. Counter
 {
   const total = await sw.evaluate(async () => (await chrome.storage.local.get('declinedTotal')).declinedTotal);
-  check('counter: matches declines (reject, settings, only-necessary, home-made, roll-buttons, bare-manage, root-swap, hide)', total === 8, `declinedTotal=${total}`);
+  check('counter: matches declines (reject, settings, only-necessary, home-made, roll-buttons, bare-manage, root-swap, late-banner, framer-arabic, named-reject, hide, two-banners x2, second-banner-late x2, banner-returns, reopened-by-user, legit-interest x6, reload)', total === 24, `declinedTotal=${total}`);
 }
 
 // 8. Popup and settings pages render
@@ -238,7 +360,7 @@ async function visit(path, wait = 4500) {
   await opt.setViewportSize({ width: 1100, height: 1300 });
   await opt.goto(`chrome-extension://${extId}/options/options.html`);
   await sleep(500);
-  check('settings: counter shows', (await opt.textContent('#counter')) === '8');
+  check('settings: counter shows', (await opt.textContent('#counter')) === '24');
   await opt.fill('#add-input', 'https://www.Bücher.example/path');
   await opt.press('#add-input', 'Enter');
   await sleep(300);

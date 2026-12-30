@@ -95,16 +95,23 @@ async function handleInit(msg, sender) {
   const host = hostnameFromUrl(sender.tab?.url || url);
   const settings = await getSettings();
 
+  let confirm = null;
+
   if (msg.isTop && tabId != null) {
     // A new page load in this tab: reset its state. Some sites reload themselves once a banner is answered
     // (e.g. news.sky.com); the decline still stands then, so the popup should still say so.
     const paused = isAllowed(host, settings.allowedSites);
-    await withTab(tabId, async () => {
+    confirm = await withTab(tabId, async () => {
       const last = await getTab(tabId);
       const reloaded = last?.status === 'declined' && last.page === pageOf(url) && Date.now() - last.declinedAt < RELOAD_MS;
+      // It can even do so before the banner was seen to close (e.g. adyen.com). Then the page itself checks.
+      const a = last?.answering;
+      const unconfirmed = !paused && !reloaded && a?.page === pageOf(url) && Date.now() - a.at < RELOAD_MS ? a.cmp : null;
       const fresh = { status: 'nothing', declinedOnPage: 0, hostname: host || '', diag: {} };
-      return setTab(tabId, { ...(reloaded ? last : fresh), ...(paused && { status: 'paused' }), cmps: [] });
+      await setTab(tabId, { ...(reloaded ? last : fresh), ...(paused && { status: 'paused' }), cmps: [], answering: null, unconfirmed });
+      return unconfirmed;
     });
+    if (confirm) await recordDecline(host); // now rather than once confirmed, so that a site that never stops can't loop
   }
 
   if (!host || isAllowed(host, settings.allowedSites)) return { enabled: false };
@@ -123,6 +130,7 @@ async function handleInit(msg, sender) {
 
   return {
     enabled: true,
+    confirm,
     mode: settings.mode,
     heuristicOff,
     wordLists,
@@ -171,12 +179,15 @@ async function handleDeclined(msg, sender) {
     const s = (await getTab(tabId)) || { status: 'nothing', declinedOnPage: 0, hostname: host, cmps: [], diag: {} };
     if (s.status === 'paused') return null;
     if (s.cmps.includes(msg.cmp)) return null;
+    if (msg.via === 'reloaded' && !s.unconfirmed) return null; // the banner came back
     const next = {
       ...s,
       status: 'declined',
       declinedOnPage: s.declinedOnPage + 1,
       declinedAt: Date.now(),
       page: pageOf(sender.tab.url),
+      answering: null,
+      unconfirmed: null,
       cmps: [...s.cmps, msg.cmp],
       diag: { ...s.diag, status: 'declined', cmp: msg.cmp, step: msg.via },
     };
@@ -186,7 +197,7 @@ async function handleDeclined(msg, sender) {
   if (!counted) return null;
 
   await bumpDeclined();
-  await recordDecline(host);
+  if (msg.via !== 'reloaded') await recordDecline(host);
 
   const minimize = settings.mode === 'minimize';
   // No badge on the toolbar icon after a decline (Haytham, Dec 16): the toast is the only sign.
@@ -197,6 +208,17 @@ async function handleDeclined(msg, sender) {
     chrome.tabs.sendMessage(tabId, { type: 'BNC_SHOW_TOAST', ...toast }, { frameId: 0 }).catch(() => {});
   }
   return { mode: settings.mode, showToast: minimize, ...toast };
+}
+
+// A banner is there: if this page was loaded again by an answer, that answer didn't take.
+async function handlePopupFound(msg, sender) {
+  await withTab(sender.tab.id, () => updateTab(sender.tab.id, (s) => ({ ...s, unconfirmed: null })));
+}
+
+// A button on a banner was pressed (or, without a cmp, that came to nothing).
+async function handleAnswering(msg, sender) {
+  const answering = msg.cmp ? { cmp: msg.cmp, page: pageOf(sender.tab.url), at: Date.now() } : null;
+  await withTab(sender.tab.id, () => updateTab(sender.tab.id, (s) => ({ ...s, answering, unconfirmed: null })));
 }
 
 async function handleNoBanner(msg, sender) {
@@ -272,7 +294,8 @@ const handlers = {
   BANNER_DECLINED: handleDeclined,
   NO_BANNER: handleNoBanner,
   BNC_DIAG: handleDiag,
-  BNC_POPUP: async () => null,
+  BNC_POPUP: handlePopupFound,
+  BNC_ANSWERING: handleAnswering,
   POPUP_STATE: handlePopupState,
   SET_SITE_ENABLED: handleSetSiteEnabled,
   SEND_REPORT: handleSendReport,
@@ -289,7 +312,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!handler) return false;
   // Popup and Settings messages are only accepted from the extension's own pages.
   const fromExtensionPage = sender.id === chrome.runtime.id && (sender.url || '').startsWith(chrome.runtime.getURL(''));
-  const contentOnly = ['BNC_INIT', 'BNC_EVAL', 'BANNER_DECLINED', 'NO_BANNER', 'BNC_DIAG', 'BNC_POPUP'];
+  const contentOnly = ['BNC_INIT', 'BNC_EVAL', 'BANNER_DECLINED', 'NO_BANNER', 'BNC_DIAG', 'BNC_POPUP', 'BNC_ANSWERING'];
   if (contentOnly.includes(msg.type) ? fromExtensionPage || !sender.tab : !fromExtensionPage) return false;
   handler(msg, sender).then(sendResponse, () => sendResponse(null));
   return true;

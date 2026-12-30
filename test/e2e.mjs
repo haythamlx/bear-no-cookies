@@ -290,6 +290,18 @@ async function visit(path, wait = 4500) {
   await page.close();
 }
 
+// 3i. A site that reloads itself before the banner has closed (adyen.com)
+for (const mode of ['', 'own', 'forever']) {
+  await sw.evaluate(async () => chrome.storage.session.remove(Object.keys(await chrome.storage.session.get(null)).filter((k) => k.startsWith('loop:'))));
+  const page = await visit(`reload-at-once.html?${mode}`, mode === 'forever' ? 14000 : 7000);
+  const { loads, answered } = await page.evaluate(() => ({ ...sessionStorage }));
+  const status = (await popupState(page)).tab?.status;
+  const seen = `loads=${loads} answered=${answered} status=${status}`;
+  if (mode === 'forever') check('reload before the banner closed, banner keeps returning: stops, and does not say declined', +loads > 1 && +loads <= 4 && status !== 'declined', seen);
+  else check(`reload before the banner closed${mode && ', our own steps'}: popup says declined`, loads === '2' && answered === 'reject' && status === 'declined', seen);
+  await page.close();
+}
+
 // 4. Allowed site is paused
 {
   await sw.evaluate(() => chrome.storage.sync.set({ allowedSites: ['127.0.0.1'] }));
@@ -331,7 +343,7 @@ async function visit(path, wait = 4500) {
 // 7. Counter
 {
   const total = await sw.evaluate(async () => (await chrome.storage.local.get('declinedTotal')).declinedTotal);
-  check('counter: matches declines (reject, settings, only-necessary, home-made, roll-buttons, bare-manage, root-swap, late-banner, framer-arabic, named-reject, hide, two-banners x2, second-banner-late x2, banner-returns, reopened-by-user, legit-interest x6, reload)', total === 24, `declinedTotal=${total}`);
+  check('counter: matches declines (reject, settings, only-necessary, home-made, roll-buttons, bare-manage, root-swap, late-banner, framer-arabic, named-reject, hide, two-banners x2, second-banner-late x2, banner-returns, reopened-by-user, legit-interest x6, reload x3)', total === 26, `declinedTotal=${total}`);
 }
 
 // 8. Popup and settings pages render
@@ -360,7 +372,7 @@ async function visit(path, wait = 4500) {
   await opt.setViewportSize({ width: 1100, height: 1300 });
   await opt.goto(`chrome-extension://${extId}/options/options.html`);
   await sleep(500);
-  check('settings: counter shows', (await opt.textContent('#counter')) === '24');
+  check('settings: counter shows', (await opt.textContent('#counter')) === '26');
   await opt.fill('#add-input', 'https://www.Bücher.example/path');
   await opt.press('#add-input', 'Enter');
   await sleep(300);

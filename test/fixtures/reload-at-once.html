@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Reloads itself as soon as the banner is answered (adyen.com)</title></head>
+<body>
+<!-- The banner is still fading out when the page reloads. ?own: a button only our own steps press. ?forever: the answer is never kept. -->
+<main><h1>Payments</h1><p>Ordinary page text.</p></main>
+<script>
+  const mode = location.search.slice(1);
+  sessionStorage.loads = +(sessionStorage.loads || 0) + 1;
+  if (!sessionStorage.answered || mode === 'forever') {
+    const d = document.createElement('div');
+    d.id = 'cc';
+    d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;padding:20px;background:#fff;border-top:1px solid #999';
+    d.innerHTML = '<p>We use cookies to improve your experience and for personalised advertising. You can accept all cookies or reject non-essential cookies.</p><button id="acc">Accept all</button> <button id="rej"></button>';
+    d.querySelector('#rej').textContent = mode === 'own' ? 'Accept only necessary' : 'Reject all';
+    d.querySelector('#acc').onclick = () => (sessionStorage.answered = 'accept');
+    d.querySelector('#rej').onclick = () => { sessionStorage.answered = 'reject'; setTimeout(() => location.reload(), 300); };
+    document.body.append(d);
+  }
+</script>
+</body>
+</html>

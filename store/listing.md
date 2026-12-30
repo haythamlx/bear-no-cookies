@@ -1,4 +1,4 @@
-# Chrome Web Store listing: Bear No Cookies 0.2.1
+# Chrome Web Store listing: Bear No Cookies 0.2.2
 
 ## Store listing tab
 

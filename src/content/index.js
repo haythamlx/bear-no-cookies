@@ -44,6 +44,7 @@ const pressed = new WeakSet(); // our own steps press a button once
 let userClickedAfterDecline = false;
 let snap = null;
 let lastClosed = null; // the banner autoconsent answered last
+let answering = false; // a button was pressed, and the banner isn't known to have closed yet
 let lastLifecycle = '';
 const diag = { cmp: null, step: null, lifecycle: null, ladder: null };
 
@@ -87,6 +88,27 @@ async function bannerClosed(s, text, ms = 3000) {
   return !open();
 }
 
+/**
+ * Some sites reload themselves as soon as a banner is answered, before it can be seen to close (adyen.com does
+ * after 1 s). So say that an answer is being given; if the page reloads now, the next one checks that the banner
+ * stays away, and then reports the decline.
+ */
+function setAnswering(on, cmp = diag.cmp) {
+  if (!on && !answering) return;
+  answering = on;
+  send({ type: 'BNC_ANSWERING', cmp: on ? cmp : null });
+}
+
+/** This page was loaded again by an answer that nobody saw the end of: it counts if the banner stays away. */
+async function confirmAfterReload(cmp) {
+  if (document.readyState !== 'complete') await Promise.race([new Promise((r) => addEventListener('load', r, { once: true })), sleep(8000)]);
+  await sleep(2500);
+  if (answers || isWorking()) return;
+  declined = true;
+  const resp = await send({ type: 'BANNER_DECLINED', cmp, via: 'reloaded', isTop: IS_TOP, hostname: location.hostname });
+  if (resp?.showToast) showToast(resp.toastText, resp.closeLabel);
+}
+
 /** The first words of a banner, letters only: enough to know it again. */
 const opening = (text) => (text || '').replace(/[^\p{L}]/gu, '').slice(0, 80);
 
@@ -101,6 +123,7 @@ async function onAutoconsentDone(cmp) {
   confirming = false;
   if (!closed) {
     answers++; // one more try at most, in case the page wasn't ready for the click
+    setAnswering(false);
     reportDiag({ step: 'not-closed' }); // leave the banner as it is
     return;
   }
@@ -114,6 +137,7 @@ async function onAutoconsentDone(cmp) {
 
 async function onDeclined(cmp, via) {
   declined = true;
+  answering = false;
   diag.step = via;
   const resp = await send({ type: 'BANNER_DECLINED', cmp, via, isTop: IS_TOP, hostname: location.hostname });
   // The service worker answers with what to show; subframe declines show their toast in the top frame.
@@ -168,8 +192,10 @@ async function settingsRung(trigger) {
     answers++;
     pressed.add(byWords.button.element);
     snap = takeSnapshot(byWords.popup.element);
+    setAnswering(true, 'HEURISTIC-REJECT-WORDS');
     const result = await declineViaRejectWords(byWords);
     reportDiag({ ladder: result.step });
+    if (!result.ok) setAnswering(false);
     if (result.ok) await onDeclined('HEURISTIC-REJECT-WORDS', 'reject-words');
     return;
   }
@@ -180,8 +206,10 @@ async function settingsRung(trigger) {
     answers++;
     pressed.add(own.button.element);
     snap = takeSnapshot(own.popup.element);
+    setAnswering(true, `HEURISTIC-${own.why.toUpperCase()}`);
     const result = await declineViaRejectWords(own);
     reportDiag({ ladder: result.step });
+    if (!result.ok) setAnswering(false);
     if (result.ok) await onDeclined(`HEURISTIC-${own.why.toUpperCase()}`, `reject-${own.why}`);
     return;
   }
@@ -190,8 +218,10 @@ async function settingsRung(trigger) {
   answers++;
   pressed.add(settingsOnly.element);
   snap = takeSnapshot(settingsOnly.element);
+  setAnswering(true, 'HEURISTIC-SETTINGS');
   const result = await declineViaSettings(words);
   reportDiag({ ladder: result.step });
+  if (!result.ok) setAnswering(false);
   if (result.ok) await onDeclined('HEURISTIC-SETTINGS', 'settings-layer');
 }
 
@@ -201,6 +231,7 @@ function onAutoconsentMessage(msg) {
       return send({ type: 'BNC_INIT', url: location.href, isTop: IS_TOP }).then((resp) => {
         if (!resp || !resp.enabled) return;
         settings = resp;
+        if (IS_TOP && resp.confirm) confirmAfterReload(resp.confirm);
         words = mergeWords(resp.wordLists);
         consent.receiveMessageCallback({ type: 'initResp', rules: resp.rules, config: resp.config });
         objectToLegitimateInterest(consent.rules, (snippetId) => send({ type: 'BNC_EVAL', snippetId }).then((r) => (r?.ok ? r.value : null)));
@@ -231,6 +262,7 @@ function onAutoconsentMessage(msg) {
       return send({ type: 'BNC_POPUP', cmp: msg.cmp, isTop: IS_TOP });
     case 'optOutResult':
       reportDiag({ step: msg.result ? 'opt-out-ok' : 'opt-out-failed' });
+      if (!msg.result) setAnswering(false);
       if (!msg.result && IS_TOP) setTimeout(() => runSettingsRung('opt-out-failed'), 500);
       return Promise.resolve();
     case 'autoconsentDone':
@@ -265,7 +297,9 @@ chrome.runtime.onMessage.addListener((msg) => {
 if (/^https?:$/.test(location.protocol)) {
   consent = new AutoConsent(onAutoconsentMessage);
   hardenWaitForMutation(consent.domActions);
-  hiding = hideOnlyOnceAnswered(consent.domActions);
+  hiding = hideOnlyOnceAnswered(consent.domActions, () => setAnswering(true));
+  // The person's own click on a banner is their answer, not ours.
+  document.addEventListener('click', (e) => e.isTrusted && setAnswering(false), true);
   if (IS_TOP) {
     // Once a person clicks after a decline, a banner that opens may be one they asked for: stop looking.
     document.addEventListener('click', (e) => (userClickedAfterDecline ||= e.isTrusted && declined), true);

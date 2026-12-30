@@ -13,7 +13,7 @@ body:
     id: version
     attributes:
       label: Extension version
-      placeholder: 0.2.1
+      placeholder: 0.2.2
   - type: input
     id: chrome
     attributes:

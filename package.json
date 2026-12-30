@@ -1,6 +1,6 @@
 {
   "name": "bearnocookies",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Bear No Cookies: a Chrome extension that declines cookie banners.",
   "license": "MIT",
   "author": "Haytham Bassiouny",

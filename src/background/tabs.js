@@ -1,5 +1,6 @@
 // Per-tab state, kept in chrome.storage.session so it survives the service worker sleeping.
-// TabState = { status: "declined" | "nothing" | "paused", declinedOnPage, declinedAt, page, hostname, cmps: [], diag }
+// TabState = { status: "declined" | "nothing" | "paused", declinedOnPage, declinedAt, page, hostname, cmps: [], diag,
+//   answering: { cmp, page, at } once a button was pressed, unconfirmed: cmp if the page reloaded before the banner closed }
 
 const key = (tabId) => `tab:${tabId}`;
 

@@ -45,15 +45,21 @@ export function hardenWaitForMutation(domActions, doc = document) {
  * Some of autoconsent's rules hide a banner when it has no way to decline (e.g. "accept or pay" walls) and
  * call that done. The Bear only hides what it has answered: until a rule has pressed something, or run
  * something, its hide steps fail, so the rule fails and the banner stays. Returns { begin, acted }.
+ * onActed is called each time a rule has pressed or run something.
  */
-export function hideOnlyOnceAnswered(domActions) {
+export function hideOnlyOnceAnswered(domActions, onActed = () => {}) {
   let answered = false;
+  const acted = (ok = true) => {
+    if (!ok) return;
+    answered = true;
+    onActed();
+  };
   for (const name of ['click', 'clickElement']) {
     const original = domActions[name].bind(domActions);
     domActions[name] = (...args) => {
       const result = original(...args);
-      if (result instanceof Promise) return result.then((ok) => ((answered ||= !!ok), ok));
-      answered ||= !!result;
+      if (result instanceof Promise) return result.then((ok) => (acted(!!ok), ok));
+      acted(!!result);
       return result;
     };
   }
@@ -65,5 +71,5 @@ export function hideOnlyOnceAnswered(domActions) {
     const original = domActions[name].bind(domActions);
     domActions[name] = (selector, css) => (answered || !/display:\s*none|visibility:\s*hidden/i.test(css)) && original(selector, css);
   }
-  return { begin: () => (answered = false), acted: () => (answered = true) };
+  return { begin: () => (answered = false), acted: () => acted() };
 }
